@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>mySite</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg0:#080a0f;--bg1:#0e1117;--bg2:#151820;--bg3:#1c2030;--bg4:#232840;
+  --acc:#5865f2;--acc2:#7289da;--ag:rgba(88,101,242,.16);
+  --txt:#dde1f0;--txt2:#8892b0;--txt3:#4a5068;
+  --bdr:#1e2540;--bdr2:#2a3050;
+  --grn:#3ba55d;--red:#ed4245;--gold:#faa81a;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--bg0);color:var(--txt);display:flex;flex-direction:column}
+
+/* ── HEADER ── */
+header{height:52px;flex-shrink:0;background:var(--bg1);border-bottom:1px solid var(--bdr);padding:0 18px;display:flex;align-items:center;justify-content:space-between;z-index:50}
+.logo{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;color:var(--acc2);letter-spacing:2px}
+.logo b{color:var(--txt)}
+.hright{display:flex;align-items:center;gap:10px}
+.av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.av.gold{background:linear-gradient(135deg,#c9a227,#faa81a)}
+.uname{font-size:13px;font-weight:600}
+.logout-btn{background:none;border:1px solid var(--bdr2);color:var(--txt3);padding:5px 12px;border-radius:6px;font-size:12px;cursor:pointer;font-family:'Noto Sans JP',sans-serif;transition:.15s}
+.logout-btn:hover{color:var(--red);border-color:var(--red)}
+
+/* ── LAYOUT ── */
+.wrap{display:flex;flex:1;overflow:hidden}
+
+/* ── SIDEBAR ── */
+.sb{width:196px;flex-shrink:0;background:var(--bg1);border-right:1px solid var(--bdr);padding:12px 8px;overflow-y:auto}
+.sb-lbl{font-size:10px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:1.5px;padding:0 8px;margin:14px 0 5px}
+.sb-lbl:first-child{margin-top:0}
+.nb{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border-radius:6px;background:none;border:none;color:var(--txt2);font-family:'Noto Sans JP',sans-serif;font-size:13px;cursor:pointer;transition:.15s;text-align:left}
+.nb:hover{background:var(--bg3);color:var(--txt)}
+.nb.on{background:var(--ag);color:var(--txt);font-weight:600}
+.nb-ic{width:18px;text-align:center;font-size:14px;flex-shrink:0}
+.admin-el{display:none}
+
+/* ── MAIN ── */
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.panel{display:none;flex:1;overflow-y:auto;padding:26px 30px;animation:fi .2s ease}
+.panel.on{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── PAGE ── */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;gap:12px}
+.pt{font-size:24px;font-weight:700}
+.pbody{background:var(--bg2);border:1px solid var(--bdr);border-radius:10px;padding:18px 22px;font-size:14px;color:var(--txt2);line-height:1.9;white-space:pre-wrap;min-height:90px}
+.ebox{display:none;animation:fi .2s ease}
+.ebox.on{display:block}
+.lbl{font-size:10px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
+.fi{display:block;width:100%;padding:9px 13px;background:var(--bg3);border:1px solid var(--bdr2);border-radius:6px;color:var(--txt);font-family:'Noto Sans JP',sans-serif;font-size:14px;margin-bottom:13px;transition:.15s;outline:none}
+.fi:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--ag)}
+.fi::placeholder{color:var(--txt3)}
+textarea.fi{min-height:160px;resize:vertical;line-height:1.7}
+.row{display:flex;gap:8px}
+
+/* ── THREADS ── */
+.tbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.tbar h2{font-size:18px;font-weight:700}
+.tcard{background:var(--bg2);border:1px solid var(--bdr);border-radius:10px;padding:15px 17px;margin-bottom:9px;cursor:pointer;transition:.15s}
+.tcard:hover{border-color:var(--acc);background:var(--bg3);transform:translateY(-1px)}
+.tcard-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.tcard-title{font-size:15px;font-weight:600;margin-bottom:5px}
+.tcard-meta{font-size:11px;color:var(--txt3);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tcard-prev{font-size:13px;color:var(--txt2);line-height:1.5;margin-top:7px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rbadge{background:var(--bg4);color:var(--txt2);font-size:11px;padding:2px 8px;border-radius:10px;white-space:nowrap;flex-shrink:0}
+.atag{background:var(--ag);color:var(--acc2);font-size:12px;font-weight:700;padding:2px 9px;border-radius:10px}
+.tdetail{display:none;animation:fi .2s ease}
+.tdetail.on{display:block}
+.backbar{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.op{background:linear-gradient(135deg,var(--bg2),var(--bg3));border:1px solid var(--bdr2);border-radius:10px;padding:18px 20px;margin-bottom:12px}
+.ophead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px}
+.optitle{font-size:20px;font-weight:700;line-height:1.3}
+.pmeta{display:flex;gap:7px;align-items:center;font-size:12px;color:var(--txt3);flex-wrap:wrap}
+.pbody2{font-size:14px;color:var(--txt2);line-height:1.8;white-space:pre-wrap;margin:8px 0}
+.mrow{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.mrow img,.mrow video{max-width:240px;max-height:160px;border-radius:7px;border:1px solid var(--bdr);object-fit:cover;cursor:pointer;transition:.15s}
+.mrow img:hover{border-color:var(--acc)}
+.rcard{background:var(--bg2);border:1px solid var(--bdr);border-radius:10px;padding:12px 15px;margin-bottom:7px}
+.rhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.ntf{background:var(--bg2);border:1px solid var(--bdr2);border-radius:10px;padding:18px;margin-bottom:16px;display:none;animation:fi .2s ease}
+.ntf.on{display:block}
+.rform{background:var(--bg2);border:1px solid var(--bdr2);border-radius:10px;padding:15px;margin-top:12px}
+.rform h4{font-size:13px;font-weight:700;color:var(--txt2);margin-bottom:11px}
+
+/* ── DROP ZONE ── */
+.dz{border:2px dashed var(--bdr2);border-radius:8px;padding:16px;text-align:center;cursor:pointer;transition:.15s;background:var(--bg3);margin-bottom:9px}
+.dz:hover,.dz.drag{border-color:var(--acc);background:var(--ag)}
+.dz p{font-size:12px;color:var(--txt3);margin-top:3px}
+.prevs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}
+.pitem{position:relative}
+.pitem img,.pitem video{width:76px;height:56px;object-fit:cover;border-radius:6px;border:1px solid var(--bdr)}
+.pdel{position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;border:none;border-radius:50%;width:17px;height:17px;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+
+/* ── DISCORD ── */
+.dc-hero{background:linear-gradient(135deg,#2c31b0,#404eed,#5865f2);border-radius:10px;padding:32px;text-align:center;margin-bottom:18px}
+.dc-hero svg{display:block;margin:0 auto 14px}
+.dc-hero h2{font-size:22px;font-weight:900;margin-bottom:7px}
+.dc-hero p{color:rgba(255,255,255,.75);font-size:14px;margin-bottom:20px}
+
+/* ── USER MANAGEMENT ── */
+.user-row{display:flex;align-items:center;gap:12px;background:var(--bg2);border:1px solid var(--bdr);border-radius:8px;padding:12px 15px;margin-bottom:8px}
+.uav2{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0}
+.uav2.gold{background:linear-gradient(135deg,#c9a227,#faa81a)}
+.uinfo{flex:1;min-width:0}
+.uinfo .uiname{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
+.uinfo .uiemail{font-size:11px;color:var(--txt3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rbadge2{font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px}
+.rbadge2.admin{background:rgba(250,168,26,.2);color:var(--gold)}
+.rbadge2.member{background:var(--ag);color:var(--acc2)}
+
+/* ── COMMENTS ── */
+.cside{width:248px;flex-shrink:0;background:var(--bg1);border-left:1px solid var(--bdr);display:flex;flex-direction:column;overflow:hidden}
+.chdr{padding:12px 15px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.chdr h3{font-size:11px;font-weight:700;color:var(--txt3);text-transform:uppercase;letter-spacing:1px}
+.cbadge{background:var(--acc);color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px}
+.clist{flex:1;overflow-y:auto;padding:9px 12px}
+.citem{background:var(--bg3);border:1px solid var(--bdr);border-radius:8px;padding:9px 11px;margin-bottom:7px;animation:fi .25s ease}
+.cname{font-size:12px;font-weight:700;color:var(--acc2)}
+.ctime{font-size:10px;color:var(--txt3);font-family:'JetBrains Mono',monospace}
+.ctext{font-size:12px;color:var(--txt2);line-height:1.6;margin-top:3px;word-break:break-word}
+.cdel{background:none;border:none;color:var(--txt3);font-size:11px;cursor:pointer;padding:2px 5px;margin-top:3px;border-radius:4px;font-family:'Noto Sans JP',sans-serif}
+.cdel:hover{color:var(--red);background:rgba(237,66,69,.1)}
+.cform{padding:11px;border-top:1px solid var(--bdr);background:var(--bg0);flex-shrink:0}
+.cform textarea{display:block;width:100%;padding:8px 10px;background:var(--bg3);border:1px solid var(--bdr);border-radius:6px;color:var(--txt);font-family:'Noto Sans JP',sans-serif;font-size:12px;margin-bottom:6px;outline:none;transition:.15s;min-height:56px;resize:none}
+.cform textarea:focus{border-color:var(--acc)}
+.cform textarea::placeholder{color:var(--txt3)}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 15px;border-radius:6px;border:none;font-family:'Noto Sans JP',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:.15s;text-decoration:none}
+.bp{background:var(--acc);color:#fff}.bp:hover{background:#4752c4;transform:translateY(-1px)}
+.bg{background:none;color:var(--txt2);border:1px solid var(--bdr2)}.bg:hover{background:var(--bg3);color:var(--txt)}
+.bd{background:none;color:var(--red);border:1px solid transparent;padding:4px 8px;font-size:11px}.bd:hover{background:rgba(237,66,69,.1);border-color:var(--red)}
+.be{background:none;color:var(--txt3);border:1px solid var(--bdr);padding:6px 11px;font-size:12px}.be:hover{color:var(--acc);border-color:var(--acc)}
+.bgold{background:none;color:var(--gold);border:1px solid rgba(250,168,26,.3);padding:4px 9px;font-size:11px}.bgold:hover{background:rgba(250,168,26,.1)}
+.bsm{padding:5px 11px;font-size:12px}
+.bfull{width:100%;justify-content:center;font-size:12px;padding:8px}
+
+/* ── LIGHTBOX ── */
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:999;display:none;align-items:center;justify-content:center}
+.lb.on{display:flex}
+.lb img,.lb video{max-width:92vw;max-height:92vh;border-radius:8px}
+.lbx{position:fixed;top:16px;right:20px;background:rgba(255,255,255,.12);border:none;color:#fff;font-size:20px;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.lbx:hover{background:rgba(255,255,255,.2)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:18px;right:18px;background:var(--bg3);border:1px solid var(--bdr2);border-left:3px solid var(--grn);padding:10px 15px;border-radius:8px;font-size:13px;color:var(--txt);box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:9999;transform:translateX(130%);transition:.3s}
+.toast.on{transform:translateX(0)}
+.toast.err{border-left-color:var(--red)}
+
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:3px}
+.empty{color:var(--txt3);font-size:13px;text-align:center;padding:24px 0}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">my<b>Site</b></div>
+  <div class="hright">
+    <div class="av" id="av">?</div>
+    <span class="uname" id="uname">...</span>
+    <span id="crown" style="display:none;font-size:13px;margin-left:2px">👑</span>
+    <button class="logout-btn" onclick="doLogout()">ログアウト</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- ── SIDEBAR ── -->
+  <nav class="sb">
+    <div class="sb-lbl">ページ</div>
+    <button class="nb on" id="nb-home"    onclick="go('home')">   <span class="nb-ic">🏠</span>ホーム</button>
+    <button class="nb"    id="nb-about"   onclick="go('about')">  <span class="nb-ic">📖</span>このサイトについて</button>
+    <button class="nb"    id="nb-contact" onclick="go('contact')"><span class="nb-ic">📧</span>お問い合わせ</button>
+    <div class="sb-lbl">コミュニティ</div>
+    <button class="nb"    id="nb-threads" onclick="go('threads')"><span class="nb-ic">💬</span>スレッド</button>
+    <button class="nb"    id="nb-discord" onclick="go('discord')"><span class="nb-ic">🎮</span>Discord</button>
+    <div class="sb-lbl admin-el" id="lbl-admin">管理者メニュー</div>
+    <button class="nb admin-el" id="nb-users" onclick="go('users')"><span class="nb-ic">👥</span>ユーザー管理</button>
+  </nav>
+
+  <div class="main">
+    <!-- ── HOME ── -->
+    <div class="panel on" id="panel-home">
+      <div class="ph">
+        <h1 class="pt" id="vt-home"></h1>
+        <button class="btn be admin-el" onclick="startEdit('home')">✏️ 編集</button>
+      </div>
+      <div id="vb-home"><div class="pbody" id="vc-home"></div></div>
+      <div class="ebox" id="eb-home">
+        <div class="lbl">タイトル</div><input class="fi" id="et-home" placeholder="タイトル">
+        <div class="lbl">内容</div><textarea class="fi" id="ec-home" placeholder="内容"></textarea>
+        <div class="row">
+          <button class="btn bp" onclick="savePage('home')">💾 保存</button>
+          <button class="btn bg" onclick="cancelEdit('home')">キャンセル</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ABOUT ── -->
+    <div class="panel" id="panel-about">
+      <div class="ph">
+        <h1 class="pt" id="vt-about"></h1>
+        <button class="btn be admin-el" onclick="startEdit('about')">✏️ 編集</button>
+      </div>
+      <div id="vb-about"><div class="pbody" id="vc-about"></div></div>
+      <div class="ebox" id="eb-about">
+        <div class="lbl">タイトル</div><input class="fi" id="et-about" placeholder="タイトル">
+        <div class="lbl">内容</div><textarea class="fi" id="ec-about" placeholder="内容"></textarea>
+        <div class="row">
+          <button class="btn bp" onclick="savePage('about')">💾 保存</button>
+          <button class="btn bg" onclick="cancelEdit('about')">キャンセル</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CONTACT ── -->
+    <div class="panel" id="panel-contact">
+      <div class="ph">
+        <h1 class="pt" id="vt-contact"></h1>
+        <button class="btn be admin-el" onclick="startEdit('contact')">✏️ 編集</button>
+      </div>
+      <div id="vb-contact"><div class="pbody" id="vc-contact"></div></div>
+      <div class="ebox" id="eb-contact">
+        <div class="lbl">タイトル</div><input class="fi" id="et-contact" placeholder="タイトル">
+        <div class="lbl">内容</div><textarea class="fi" id="ec-contact" placeholder="内容"></textarea>
+        <div class="row">
+          <button class="btn bp" onclick="savePage('contact')">💾 保存</button>
+          <button class="btn bg" onclick="cancelEdit('contact')">キャンセル</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── THREADS ── -->
+    <div class="panel" id="panel-threads">
+      <div id="tlist-view">
+        <div class="tbar">
+          <h2>💬 スレッド</h2>
+          <button class="btn bp bsm" onclick="toggleNTF()">＋ 新しいスレッド</button>
+        </div>
+        <div class="ntf" id="ntf">
+          <div class="lbl">タイトル（必須）</div>
+          <input class="fi" id="nt-t" placeholder="スレッドのタイトル">
+          <div class="lbl">内容（任意）</div>
+          <textarea class="fi" id="nt-c" placeholder="スレッドの説明など..."></textarea>
+          <div class="lbl">画像・動画（任意）</div>
+          <div class="dz" id="nt-dz"
+            onclick="document.getElementById('nt-file').click()"
+            ondragover="dzOver(event,'nt-dz')" ondragleave="dzLeave('nt-dz')" ondrop="dzDrop(event,'nt')">
+            <div style="font-size:20px">📎</div>
+            <p>クリックまたはドラッグ＆ドロップ（JPG・PNG・MP4など最大50MB）</p>
+          </div>
+          <input type="file" id="nt-file" accept="image/*,video/*" multiple style="display:none" onchange="fileAdd(this,'nt')">
+          <div class="prevs" id="nt-prev"></div>
+          <div class="row">
+            <button class="btn bp" onclick="submitThread()">📨 作成する</button>
+            <button class="btn bg" onclick="toggleNTF()">キャンセル</button>
+          </div>
+        </div>
+        <div id="tlist-con"></div>
+      </div>
+      <div class="tdetail" id="tdetail-view">
+        <div class="backbar">
+          <button class="btn bg bsm" onclick="backToList()">← 一覧に戻る</button>
+          <button class="btn bd bsm" id="del-t-btn">🗑 スレッド削除</button>
+        </div>
+        <div id="tdetail-body"></div>
+        <div class="rform">
+          <h4>💬 返信する</h4>
+          <div class="lbl">内容（必須）</div>
+          <textarea class="fi" id="rp-c" placeholder="返信内容を入力..."></textarea>
+          <div class="lbl">画像・動画（任意）</div>
+          <div class="dz" id="rp-dz"
+            onclick="document.getElementById('rp-file').click()"
+            ondragover="dzOver(event,'rp-dz')" ondragleave="dzLeave('rp-dz')" ondrop="dzDrop(event,'rp')">
+            <div style="font-size:18px">📎</div>
+            <p style="font-size:12px">クリックまたはドラッグ＆ドロップ</p>
+          </div>
+          <input type="file" id="rp-file" accept="image/*,video/*" multiple style="display:none" onchange="fileAdd(this,'rp')">
+          <div class="prevs" id="rp-prev"></div>
+          <button class="btn bp bsm" onclick="submitReply()" style="margin-top:4px">📨 返信する</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── DISCORD ── -->
+    <div class="panel" id="panel-discord">
+      <div class="dc-hero">
+        <svg width="52" height="40" viewBox="0 0 71 55" fill="white" xmlns="http://www.w3.org/2000/svg">
+          <path d="M60.1 4.9A58.5 58.5 0 0 0 45.8.7a.2.2 0 0 0-.2.1c-.6 1.1-1.3 2.5-1.8 3.6a54.1 54.1 0 0 0-16.2 0A36 36 0 0 0 25.8.8a.2.2 0 0 0-.2-.1A58.4 58.4 0 0 0 11.3 4.9a.2.2 0 0 0-.1.1C1.7 18.9-.9 32.5.3 46a.2.2 0 0 0 .1.1 58.8 58.8 0 0 0 17.7 9 .2.2 0 0 0 .2-.1c1.4-1.9 2.6-3.8 3.6-5.9a.2.2 0 0 0-.1-.3 38.7 38.7 0 0 1-5.5-2.6.2.2 0 0 1 0-.4c.4-.3.7-.5 1.1-.8a.2.2 0 0 1 .2 0c11.5 5.3 24 5.3 35.4 0a.2.2 0 0 1 .2 0c.4.3.7.5 1.1.8a.2.2 0 0 1 0 .4 36 36 0 0 1-5.5 2.6.2.2 0 0 0-.1.3c1.1 2 2.3 4 3.6 5.9a.2.2 0 0 0 .2.1 58.7 58.7 0 0 0 17.8-9 .2.2 0 0 0 .1-.1c1.5-15.6-2.5-29.1-10.5-41.1a.2.2 0 0 0-.1-.1zM23.7 37.8c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.6 0 6.5 3.2 6.4 7.2 0 4-2.8 7.2-6.4 7.2zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.6 0 6.5 3.2 6.4 7.2 0 4-2.8 7.2-6.4 7.2z"/>
+        </svg>
+        <h2>Discordコミュニティ</h2>
+        <p>チャット・質問・お知らせはDiscordで！</p>
+        <a id="dc-a" href="#" target="_blank" class="btn bp" style="font-size:14px;padding:10px 26px;margin:0 auto">サーバーに参加 →</a>
+      </div>
+      <div id="dc-admin-box" class="admin-el" style="background:var(--bg2);border:1px solid var(--bdr);border-radius:10px;padding:18px">
+        <div class="lbl" style="margin-bottom:8px">⚙️ 招待リンクを設定（管理者のみ）</div>
+        <input class="fi" id="dc-in" placeholder="https://discord.gg/XXXXXXX">
+        <button class="btn bp bsm" onclick="saveDiscord()">🔗 保存</button>
+      </div>
+      <div id="dc-member-box" style="display:none;background:var(--bg2);border:1px solid var(--bdr);border-radius:10px;padding:14px">
+        <p style="font-size:13px;color:var(--txt3)">🔒 Discordリンクの変更は管理者のみ行えます。</p>
+      </div>
+    </div>
+
+    <!-- ── USERS（管理者のみ） ── -->
+    <div class="panel" id="panel-users">
+      <div class="ph"><h2 style="font-size:20px;font-weight:700">👥 ユーザー管理</h2></div>
+      <div id="users-list"></div>
+    </div>
+  </div>
+
+  <!-- ── COMMENTS ── -->
+  <aside class="cside">
+    <div class="chdr">
+      <h3>💬 コメント</h3>
+      <span class="cbadge" id="c-cnt">0</span>
+    </div>
+    <div class="clist" id="c-list"></div>
+    <div class="cform">
+      <textarea id="c-txt" placeholder="コメントを入力…" maxlength="500"></textarea>
+      <button class="btn bp bfull" onclick="sendComment()">📨 送信</button>
+    </div>
+  </aside>
+</div>
+
+<div class="lb" id="lb" onclick="lbClose()">
+  <button class="lbx" onclick="lbClose()">✕</button>
+  <div id="lb-in"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* Flaskから安全に渡されたデータ */
+var PAGES    = {{ pages_json | safe }};
+var DC_URL   = {{ discord_url | tojson }};
+var ME_NAME  = {{ username | tojson }};
+var IS_ADMIN = {{ 'true' if is_admin else 'false' }};
+
+var curTid = null;
+var pf     = {nt: [], rp: []};
+
+window.addEventListener('DOMContentLoaded', function() {
+  /* ユーザー情報をヘッダーに反映 */
+  document.getElementById('av').textContent    = ME_NAME.charAt(0).toUpperCase();
+  document.getElementById('uname').textContent = ME_NAME;
+
+  if (IS_ADMIN) {
+    document.getElementById('av').classList.add('gold');
+    document.getElementById('crown').style.display = '';
+    /* 管理者専用要素を全部表示 */
+    document.querySelectorAll('.admin-el').forEach(function(el) {
+      el.style.display = '';
+    });
+    document.getElementById('dc-admin-box').style.display  = '';
+    document.getElementById('dc-member-box').style.display = 'none';
+  } else {
+    document.getElementById('dc-admin-box').style.display  = 'none';
+    document.getElementById('dc-member-box').style.display = '';
+  }
+
+  /* ページデータ反映 */
+  ['home', 'about', 'contact'].forEach(function(k) {
+    var pg = PAGES[k];
+    if (!pg) return;
+    var vt = document.getElementById('vt-' + k);
+    var vc = document.getElementById('vc-' + k);
+    var et = document.getElementById('et-' + k);
+    var ec = document.getElementById('ec-' + k);
+    if (vt) vt.textContent = pg.title   || '';
+    if (vc) vc.textContent = pg.content || '';
+    if (et) et.value       = pg.title   || '';
+    if (ec) ec.value       = pg.content || '';
+  });
+
+  /* Discord URL反映 */
+  document.getElementById('dc-a').href = DC_URL;
+  var dcIn = document.getElementById('dc-in');
+  if (dcIn) dcIn.value = DC_URL;
+
+  loadComments();
+});
+
+/* ── ナビゲーション ── */
+function go(id) {
+  document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('on'); });
+  document.querySelectorAll('.nb').forEach(function(b)    { b.classList.remove('on'); });
+  document.getElementById('panel-' + id).classList.add('on');
+  var nb = document.getElementById('nb-' + id);
+  if (nb) nb.classList.add('on');
+  if (id === 'threads') loadThreads();
+  if (id === 'users')   loadUsers();
+}
+
+async function doLogout() {
+  await fetch('/api/logout', {method: 'POST'});
+  location.href = '/login';
+}
+
+/* ── ページ編集 ── */
+function startEdit(p) {
+  if (!IS_ADMIN) { showToast('管理者のみ編集できます', true); return; }
+  document.getElementById('vb-' + p).style.display = 'none';
+  document.getElementById('eb-' + p).classList.add('on');
+}
+function cancelEdit(p) {
+  document.getElementById('vb-' + p).style.display = '';
+  document.getElementById('eb-' + p).classList.remove('on');
+}
+async function savePage(p) {
+  var t = document.getElementById('et-' + p).value.trim();
+  var c = document.getElementById('ec-' + p).value.trim();
+  if (!t) { showToast('タイトルを入力してください', true); return; }
+  var res = await fetch('/api/page/' + p, {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({title: t, content: c})
+  });
+  var d = await res.json();
+  if (d.ok) {
+    document.getElementById('vt-' + p).textContent = t;
+    document.getElementById('vc-' + p).textContent = c;
+    cancelEdit(p); showToast('✅ 保存しました');
+  } else showToast(d.msg || '保存に失敗しました', true);
+}
+
+/* ── Discord ── */
+async function saveDiscord() {
+  var url = document.getElementById('dc-in').value.trim();
+  if (!url) { showToast('URLを入力してください', true); return; }
+  var res = await fetch('/api/discord', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({url: url})
+  });
+  var d = await res.json();
+  if (d.ok) { document.getElementById('dc-a').href = url; showToast('✅ Discordリンクを更新しました'); }
+  else showToast(d.msg || '更新に失敗しました', true);
+}
+
+/* ── ユーザー管理 ── */
+async function loadUsers() {
+  var res = await fetch('/api/users');
+  var d   = await res.json();
+  var el  = document.getElementById('users-list');
+  if (!d.ok) { el.innerHTML = '<div class="empty">読み込み失敗</div>'; return; }
+  el.innerHTML = d.users.map(function(u) {
+    var isAdm = (u.role === 'admin');
+    var isMe  = (u.name === ME_NAME);
+    return '<div class="user-row">'
+      + '<div class="uav2' + (isAdm ? ' gold' : '') + '">' + u.name.charAt(0).toUpperCase() + '</div>'
+      + '<div class="uinfo">'
+      +   '<div class="uiname">' + esc(u.name) + (isMe ? ' <span style="font-size:10px;color:var(--txt3)">(あなた)</span>' : '') + '</div>'
+      +   '<div class="uiemail">' + esc(u.email) + '</div>'
+      +   '<div style="margin-top:4px"><span class="rbadge2 ' + u.role + '">' + (isAdm ? '👑 管理者' : '一般') + '</span></div>'
+      + '</div>'
+      + (!isMe && !isAdm ? '<button class="btn bgold bsm" onclick="promoteUser(\'' + u.id + '\')">管理者にする</button>' : '')
+      + (!isMe &&  isAdm ? '<button class="btn bd   bsm" onclick="demoteUser(\''  + u.id + '\')">権限を外す</button>'    : '')
+      + '</div>';
+  }).join('');
+}
+async function promoteUser(uid) {
+  if (!confirm('このユーザーを管理者にしますか？')) return;
+  var res = await fetch('/api/users/' + uid + '/promote', {method: 'POST'});
+  var d   = await res.json();
+  if (d.ok) { loadUsers(); showToast('✅ 管理者に変更しました'); }
+  else showToast(d.msg || '失敗しました', true);
+}
+async function demoteUser(uid) {
+  if (!confirm('管理者権限を外しますか？')) return;
+  var res = await fetch('/api/users/' + uid + '/demote', {method: 'POST'});
+  var d   = await res.json();
+  if (d.ok) { loadUsers(); showToast('✅ 権限を変更しました'); }
+  else showToast(d.msg || '失敗しました', true);
+}
+
+/* ── スレッド ── */
+async function loadThreads() {
+  var res  = await fetch('/api/threads');
+  var d    = await res.json();
+  var con  = document.getElementById('tlist-con');
+  var list = (d.threads || []).slice().reverse();
+  if (!list.length) { con.innerHTML = '<div class="empty">スレッドはまだありません</div>'; return; }
+  con.innerHTML = list.map(function(t) {
+    return '<div class="tcard" onclick="openThread(\'' + t.id + '\')">'
+      + '<div class="tcard-top">'
+      +   '<div>'
+      +     '<div class="tcard-title">' + esc(t.title) + '</div>'
+      +     '<div class="tcard-meta"><span class="atag">' + esc(t.author) + '</span><span>' + t.timestamp + '</span></div>'
+      +   '</div>'
+      +   '<span class="rbadge">💬 ' + (t.replies || []).length + '件</span>'
+      + '</div>'
+      + (t.content ? '<div class="tcard-prev">' + esc(t.content) + '</div>' : '')
+      + '</div>';
+  }).join('');
+}
+function toggleNTF() { document.getElementById('ntf').classList.toggle('on'); }
+async function submitThread() {
+  var title = document.getElementById('nt-t').value.trim();
+  var body  = document.getElementById('nt-c').value.trim();
+  if (!title) { showToast('タイトルを入力してください', true); return; }
+  var res = await fetch('/api/threads', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({title: title, content: body})
+  });
+  var d = await res.json();
+  if (!d.ok) { showToast(d.msg || '作成に失敗しました', true); return; }
+  var files = pf.nt.filter(Boolean);
+  for (var i = 0; i < files.length; i++) {
+    var fd = new FormData(); fd.append('file', files[i]);
+    await fetch('/api/threads/' + d.thread.id + '/media', {method: 'POST', body: fd});
+  }
+  pf.nt = []; document.getElementById('nt-prev').innerHTML = '';
+  document.getElementById('nt-t').value = '';
+  document.getElementById('nt-c').value = '';
+  document.getElementById('ntf').classList.remove('on');
+  loadThreads(); showToast('✅ スレッドを作成しました');
+}
+async function openThread(tid) {
+  var res = await fetch('/api/threads/' + tid);
+  var d   = await res.json();
+  if (!d.ok) { showToast('スレッドが見つかりません', true); return; }
+  curTid = tid;
+  renderDetail(d.thread);
+  document.getElementById('tlist-view').style.display = 'none';
+  document.getElementById('tdetail-view').classList.add('on');
+  document.getElementById('del-t-btn').onclick = function() { delThread(tid); };
+}
+function renderDetail(t) {
+  function mhtml(list) {
+    return (list || []).map(function(m) {
+      return m.is_video
+        ? '<video src="' + m.url + '" controls style="max-width:240px;max-height:160px;border-radius:7px;border:1px solid var(--bdr)"></video>'
+        : '<img src="' + m.url + '" onclick="lbOpen(\'' + m.url + '\')" style="max-width:240px;max-height:160px;border-radius:7px;border:1px solid var(--bdr);object-fit:cover;cursor:pointer">';
+    }).join('');
+  }
+  var rhtml = (t.replies || []).map(function(r) {
+    return '<div class="rcard">'
+      + '<div class="rhead"><div class="pmeta"><span class="atag">' + esc(r.author) + '</span><span>' + r.timestamp + '</span></div>'
+      + '<button class="btn bd" onclick="delReply(\'' + t.id + '\',\'' + r.id + '\')">🗑</button></div>'
+      + '<div class="pbody2">' + esc(r.content) + '</div>'
+      + ((r.media || []).length ? '<div class="mrow">' + mhtml(r.media) + '</div>' : '')
+      + '</div>';
+  }).join('');
+  document.getElementById('tdetail-body').innerHTML =
+    '<div class="op"><div class="ophead">'
+    + '<h2 class="optitle">' + esc(t.title) + '</h2>'
+    + '<div class="pmeta"><span class="atag">' + esc(t.author) + '</span><span>' + t.timestamp + '</span></div>'
+    + '</div>'
+    + (t.content ? '<div class="pbody2">' + esc(t.content) + '</div>' : '')
+    + ((t.media || []).length ? '<div class="mrow">' + mhtml(t.media) + '</div>' : '')
+    + '</div>'
+    + '<div style="font-size:12px;color:var(--txt3);margin:12px 0 7px">返信 ' + (t.replies || []).length + '件</div>'
+    + (rhtml || '<div class="empty" style="padding:10px 0">まだ返信がありません</div>');
+}
+function backToList() {
+  document.getElementById('tdetail-view').classList.remove('on');
+  document.getElementById('tlist-view').style.display = '';
+  curTid = null; loadThreads();
+}
+async function delThread(tid) {
+  if (!confirm('このスレッドを削除しますか？')) return;
+  var res = await fetch('/api/threads/' + tid, {method: 'DELETE'});
+  var d   = await res.json();
+  if (d.ok) { backToList(); showToast('🗑 スレッドを削除しました'); }
+  else showToast(d.msg || '削除できません', true);
+}
+async function submitReply() {
+  if (!curTid) return;
+  var c = document.getElementById('rp-c').value.trim();
+  if (!c) { showToast('返信内容を入力してください', true); return; }
+  var res = await fetch('/api/threads/' + curTid + '/reply', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({content: c})
+  });
+  var d = await res.json();
+  if (!d.ok) { showToast(d.msg || '返信に失敗しました', true); return; }
+  var files = pf.rp.filter(Boolean);
+  for (var i = 0; i < files.length; i++) {
+    var fd = new FormData(); fd.append('file', files[i]); fd.append('reply_id', d.reply.id);
+    await fetch('/api/threads/' + curTid + '/media', {method: 'POST', body: fd});
+  }
+  pf.rp = []; document.getElementById('rp-prev').innerHTML = '';
+  document.getElementById('rp-c').value = '';
+  var r2 = await fetch('/api/threads/' + curTid);
+  var d2 = await r2.json();
+  renderDetail(d2.thread); showToast('✅ 返信しました');
+}
+async function delReply(tid, rid) {
+  var res = await fetch('/api/threads/' + tid + '/reply/' + rid, {method: 'DELETE'});
+  var d   = await res.json();
+  if (!d.ok) { showToast(d.msg || '削除できません', true); return; }
+  var r2 = await fetch('/api/threads/' + curTid);
+  var d2 = await r2.json();
+  renderDetail(d2.thread); showToast('🗑 返信を削除しました');
+}
+
+/* ── ファイルアップロード ── */
+function dzOver(e, id) { e.preventDefault(); document.getElementById(id).classList.add('drag'); }
+function dzLeave(id)   { document.getElementById(id).classList.remove('drag'); }
+function dzDrop(e, ns) { e.preventDefault(); dzLeave(ns + '-dz'); addFiles(Array.from(e.dataTransfer.files), ns); }
+function fileAdd(inp, ns) { addFiles(Array.from(inp.files), ns); inp.value = ''; }
+function addFiles(files, ns) {
+  files.forEach(function(f) {
+    if (!f.type.match(/^(image|video)\//)) { showToast('画像または動画を選択してください', true); return; }
+    if (f.size > 50 * 1024 * 1024)         { showToast(f.name + 'が50MBを超えています', true); return; }
+    var idx = pf[ns].length; pf[ns].push(f);
+    var url  = URL.createObjectURL(f);
+    var wrap = document.createElement('div'); wrap.className = 'pitem';
+    wrap.innerHTML = f.type.startsWith('video')
+      ? '<video src="' + url + '" muted style="width:76px;height:56px;object-fit:cover;border-radius:6px;border:1px solid var(--bdr)"></video>'
+      : '<img src="' + url + '">';
+    var btn = document.createElement('button'); btn.className = 'pdel'; btn.textContent = '✕';
+    btn.onclick = function() { pf[ns][idx] = null; wrap.remove(); };
+    wrap.appendChild(btn);
+    document.getElementById(ns + '-prev').appendChild(wrap);
+  });
+}
+
+/* ── コメント ── */
+async function loadComments() {
+  var res  = await fetch('/api/comments');
+  var d    = await res.json();
+  var list = d.comments || [];
+  document.getElementById('c-cnt').textContent = list.length;
+  var el = document.getElementById('c-list');
+  if (!list.length) { el.innerHTML = '<div class="empty">コメントはまだありません</div>'; return; }
+  el.innerHTML = list.slice().reverse().map(function(c) {
+    return '<div class="citem">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center">'
+      +   '<span class="cname">' + esc(c.name) + '</span>'
+      +   '<span class="ctime">' + c.timestamp + '</span>'
+      + '</div>'
+      + '<div class="ctext">' + esc(c.text) + '</div>'
+      + '<button class="cdel" onclick="delComment(\'' + c.id + '\')">🗑 削除</button>'
+      + '</div>';
+  }).join('');
+}
+async function sendComment() {
+  var txt = document.getElementById('c-txt').value.trim();
+  if (!txt) { showToast('コメントを入力してください', true); return; }
+  var res = await fetch('/api/comments', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({text: txt})
+  });
+  var d = await res.json();
+  if (d.ok) { document.getElementById('c-txt').value = ''; loadComments(); showToast('💬 コメントを投稿しました'); }
+  else showToast(d.msg || '投稿に失敗しました', true);
+}
+async function delComment(id) {
+  await fetch('/api/comments/' + id, {method: 'DELETE'});
+  loadComments(); showToast('🗑 削除しました');
+}
+
+/* ── ライトボックス ── */
+function lbOpen(url) {
+  document.getElementById('lb-in').innerHTML = '<img src="' + url + '" style="max-width:92vw;max-height:92vh;border-radius:8px">';
+  document.getElementById('lb').classList.add('on');
+}
+function lbClose() { document.getElementById('lb').classList.remove('on'); }
+
+/* ── トースト ── */
+function showToast(msg, err) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className   = 'toast on' + (err ? ' err' : '');
+  clearTimeout(t._t);
+  t._t = setTimeout(function() { t.className = 'toast'; }, 3000);
+}
+function esc(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+</script>
+</body>
+</html>

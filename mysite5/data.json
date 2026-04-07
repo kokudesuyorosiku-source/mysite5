@@ -1,0 +1,36 @@
+{
+  "users": [
+    {
+      "id": "a50416d6-b7c8-4c2c-9fa6-2bad860f1dd8",
+      "name": "koku",
+      "email": "takebe.family2009@gmail.com",
+      "password": "scrypt:32768:8:1$LSlBLc7X2uti9EBZ$2e3d4a73979c815cb419597d45952ab7a3e958519ed700b42f23c30d409f98734423bc2756d71598cee554453ec8b57a4200c2329b3f95dcbb7c4df0c31df76f",
+      "role": "admin",
+      "joined": "2026-04-07 13:01"
+    }
+  ],
+  "pages": {
+    "home": {
+      "title": "あああ",
+      "content": "あああ"
+    },
+    "about": {
+      "title": "このサイトについて",
+      "content": "このサイトについての説明をここに書いてください。"
+    },
+    "contact": {
+      "title": "お問い合わせ",
+      "content": "Discordかコメント欄からお気軽にどうぞ！"
+    }
+  },
+  "threads": [],
+  "comments": [
+    {
+      "id": "04647af9",
+      "name": "koku",
+      "text": "あああ",
+      "timestamp": "2026-04-07 13:01"
+    }
+  ],
+  "discord": "https://discord.gg/your-invite-code"
+}

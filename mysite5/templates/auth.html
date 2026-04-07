@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ログイン | mySite</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Noto Sans JP',sans-serif;
+  background:#080a0f;color:#dde1f0;
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background-image:
+    radial-gradient(ellipse at 25% 40%,rgba(88,101,242,.1) 0%,transparent 55%),
+    radial-gradient(ellipse at 75% 70%,rgba(114,137,218,.07) 0%,transparent 50%);
+}
+.card{
+  width:100%;max-width:400px;margin:20px;
+  background:#0e1117;border:1px solid #1e2540;border-radius:16px;
+  padding:36px 32px;box-shadow:0 24px 60px rgba(0,0,0,.7);
+}
+.logo{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:#7289da;text-align:center;margin-bottom:5px;letter-spacing:2px}
+.logo b{color:#dde1f0}
+.sub{text-align:center;color:#4a5068;font-size:12px;margin-bottom:28px}
+.tabs{display:flex;background:#151820;border-radius:8px;padding:3px;margin-bottom:22px;gap:3px}
+.tab{flex:1;padding:9px;border-radius:6px;border:none;background:none;color:#4a5068;font-family:'Noto Sans JP',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:.2s}
+.tab.on{background:#1c2030;color:#dde1f0;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.field{margin-bottom:13px}
+.lbl{font-size:10px;font-weight:700;color:#4a5068;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
+.inp{display:block;width:100%;padding:11px 13px;background:#151820;border:1px solid #2a3050;border-radius:7px;color:#dde1f0;font-family:'Noto Sans JP',sans-serif;font-size:14px;transition:.15s;outline:none}
+.inp:focus{border-color:#5865f2;box-shadow:0 0 0 3px rgba(88,101,242,.18)}
+.inp::placeholder{color:#4a5068}
+.sbtn{display:block;width:100%;padding:12px;margin-top:8px;background:#5865f2;color:#fff;border:none;border-radius:8px;font-family:'Noto Sans JP',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:.2s}
+.sbtn:hover{background:#4752c4;transform:translateY(-1px);box-shadow:0 4px 16px rgba(88,101,242,.4)}
+.sbtn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.msg{padding:10px 14px;border-radius:7px;font-size:13px;margin-bottom:14px;display:none;line-height:1.5}
+.msg.on{display:block}
+.msg.err{background:rgba(237,66,69,.12);border:1px solid rgba(237,66,69,.3);color:#ff7b7e}
+.msg.ok{background:rgba(59,165,93,.12);border:1px solid rgba(59,165,93,.3);color:#4fca7a}
+.hint{font-size:11px;color:#4a5068;margin-top:4px}
+.pw-wrap{height:3px;background:#1e2540;border-radius:2px;margin-top:5px;overflow:hidden}
+.pw-bar{height:100%;width:0;border-radius:2px;transition:.3s}
+.admin-note{background:linear-gradient(135deg,rgba(88,101,242,.15),rgba(114,137,218,.1));border:1px solid rgba(88,101,242,.3);border-radius:8px;padding:10px 14px;font-size:12px;color:#7289da;margin-bottom:14px;line-height:1.6}
+.admin-note b{color:#dde1f0}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">my<b>Site</b></div>
+  <div class="sub">コミュニティへようこそ</div>
+
+  <div class="tabs">
+    <button class="tab on" id="tab-l" onclick="show('login')">ログイン</button>
+    <button class="tab"    id="tab-r" onclick="show('reg')">アカウント作成</button>
+  </div>
+
+  <div class="msg" id="msg"></div>
+
+  <!-- ── ログイン ── -->
+  <div id="f-login">
+    <div class="field">
+      <div class="lbl">メールアドレス</div>
+      <input class="inp" id="l-email" type="email" placeholder="example@mail.com">
+    </div>
+    <div class="field">
+      <div class="lbl">パスワード</div>
+      <input class="inp" id="l-pw" type="password" placeholder="パスワード">
+    </div>
+    <button class="sbtn" id="l-btn" onclick="doLogin()">ログイン →</button>
+  </div>
+
+  <!-- ── 登録 ── -->
+  <div id="f-reg" style="display:none">
+    <div class="admin-note">
+      ⭐ <b>最初に登録したアカウントが管理者になります</b><br>
+      管理者はページ編集・Discord設定などが行えます。
+    </div>
+    <div class="field">
+      <div class="lbl">ユーザー名（2文字以上・重複不可）</div>
+      <input class="inp" id="r-name" type="text" placeholder="ニックネームなど" maxlength="30" oninput="chkName()">
+      <div class="hint" id="name-hint"></div>
+    </div>
+    <div class="field">
+      <div class="lbl">メールアドレス</div>
+      <input class="inp" id="r-email" type="email" placeholder="example@mail.com">
+    </div>
+    <div class="field">
+      <div class="lbl">パスワード（6文字以上）</div>
+      <input class="inp" id="r-pw" type="password" placeholder="パスワード" oninput="chkPw()">
+      <div class="pw-wrap"><div class="pw-bar" id="pw-bar"></div></div>
+    </div>
+    <div class="field">
+      <div class="lbl">パスワード（確認）</div>
+      <input class="inp" id="r-pw2" type="password" placeholder="もう一度入力">
+    </div>
+    <button class="sbtn" id="r-btn" onclick="doRegister()">アカウントを作成 →</button>
+  </div>
+</div>
+
+<script>
+function show(mode) {
+  document.getElementById('f-login').style.display = mode === 'login' ? '' : 'none';
+  document.getElementById('f-reg').style.display   = mode === 'reg'   ? '' : 'none';
+  document.getElementById('tab-l').classList.toggle('on', mode === 'login');
+  document.getElementById('tab-r').classList.toggle('on', mode === 'reg');
+  clearMsg();
+}
+function showMsg(txt, isErr) {
+  var el = document.getElementById('msg');
+  el.textContent = txt;
+  el.className = 'msg on ' + (isErr ? 'err' : 'ok');
+}
+function clearMsg() { document.getElementById('msg').className = 'msg'; }
+function chkName() {
+  var v = document.getElementById('r-name').value;
+  var h = document.getElementById('name-hint');
+  if (!v) { h.textContent = ''; return; }
+  if (v.length < 2) { h.style.color = '#ed4245'; h.textContent = 'あと' + (2 - v.length) + '文字必要です'; }
+  else              { h.style.color = '#3ba55d';  h.textContent = 'OK（' + v.length + '/30）'; }
+}
+function chkPw() {
+  var v = document.getElementById('r-pw').value;
+  var b = document.getElementById('pw-bar');
+  var s = 0;
+  if (v.length >= 6)          s++;
+  if (v.length >= 10)         s++;
+  if (/[A-Z]/.test(v))        s++;
+  if (/[0-9]/.test(v))        s++;
+  if (/[^a-zA-Z0-9]/.test(v)) s++;
+  b.style.background = ['','#ed4245','#faa81a','#faa81a','#3ba55d','#3ba55d'][s];
+  b.style.width      = ['0%','20%','40%','60%','80%','100%'][s];
+}
+async function doLogin() {
+  var email = document.getElementById('l-email').value.trim();
+  var pw    = document.getElementById('l-pw').value;
+  if (!email || !pw) { showMsg('メールとパスワードを入力してください', true); return; }
+  var btn = document.getElementById('l-btn');
+  btn.disabled = true; btn.textContent = '確認中...';
+  try {
+    var res = await fetch('/api/login', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({email: email, password: pw})
+    });
+    var d = await res.json();
+    if (d.ok) {
+      showMsg('ようこそ、' + d.name + 'さん！' + (d.role === 'admin' ? ' 👑' : ''), false);
+      setTimeout(function() { location.href = '/'; }, 700);
+    } else {
+      showMsg(d.msg || 'ログインに失敗しました', true);
+      btn.disabled = false; btn.textContent = 'ログイン →';
+    }
+  } catch(e) {
+    showMsg('通信エラーが発生しました', true);
+    btn.disabled = false; btn.textContent = 'ログイン →';
+  }
+}
+async function doRegister() {
+  var name  = document.getElementById('r-name').value.trim();
+  var email = document.getElementById('r-email').value.trim();
+  var pw    = document.getElementById('r-pw').value;
+  var pw2   = document.getElementById('r-pw2').value;
+  if (!name || !email || !pw || !pw2) { showMsg('すべての項目を入力してください', true); return; }
+  if (name.length < 2)               { showMsg('名前は2文字以上にしてください', true); return; }
+  if (!email.includes('@'))          { showMsg('正しいメールアドレスを入力してください', true); return; }
+  if (pw.length < 6)                 { showMsg('パスワードは6文字以上にしてください', true); return; }
+  if (pw !== pw2)                    { showMsg('パスワードが一致しません', true); return; }
+  var btn = document.getElementById('r-btn');
+  btn.disabled = true; btn.textContent = '作成中...';
+  try {
+    var res = await fetch('/api/register', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({name: name, email: email, password: pw})
+    });
+    var d = await res.json();
+    if (d.ok) {
+      showMsg('アカウントを作成しました！' + (d.role === 'admin' ? ' 👑 管理者として登録されました' : ''), false);
+      setTimeout(function() { location.href = '/'; }, 800);
+    } else {
+      showMsg(d.msg || '登録に失敗しました', true);
+      btn.disabled = false; btn.textContent = 'アカウントを作成 →';
+    }
+  } catch(e) {
+    showMsg('通信エラーが発生しました', true);
+    btn.disabled = false; btn.textContent = 'アカウントを作成 →';
+  }
+}
+document.addEventListener('keydown', function(e) {
+  if (e.key !== 'Enter') return;
+  if (document.getElementById('f-login').style.display !== 'none') doLogin();
+  else doRegister();
+});
+</script>
+</body>
+</html>
